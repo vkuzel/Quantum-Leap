@@ -13,7 +13,7 @@ val dependencyManagementVersion = "1.1.7"
 val jooqVersion = "3.19.22"
 val postgreSqlVersion = "42.7.5"
 val junitVersion = "5.11.4"
-val mockitoVersion = "5.11.4"
+val mockitoVersion = "5.14.2"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-gradle-plugin:$springBootVersion")
