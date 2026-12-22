@@ -7,12 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -72,64 +72,79 @@ public class WebWebSecurityConfigurationTest {
     }
 
     @Test
-    @WithMockUser
     public void authenticatedUserHasLimitedAccess() throws Exception {
-        mvc.perform(get("/endpoint-for-unauthenticated"))
+        mvc.perform(get("/endpoint-for-unauthenticated")
+                .with(user("user")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/endpoint-for-authenticated"))
+        mvc.perform(get("/endpoint-for-authenticated")
+                .with(user("user")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/method-endpoint"))
+        mvc.perform(get("/method-endpoint")
+                .with(user("user")))
                 .andExpect(status().isOk());
 
-        mvc.perform(post("/method-endpoint"))
+        mvc.perform(post("/method-endpoint")
+                .with(user("user")))
                 .andExpect(status().isForbidden());
 
         mvc.perform(post("/method-endpoint")
+                .with(user("user"))
                 .with(csrf()))
                 .andExpect(status().isOk());
 
         mvc.perform(post("/method-endpoint")
+                .with(user("user"))
                 .with(csrf().useInvalidToken()))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(get("/endpoint-for-admin"))
+        mvc.perform(get("/endpoint-for-admin")
+                .with(user("user")))
                 .andExpect(status().isForbidden());
 
-        mvc.perform(get("/assets"))
+        mvc.perform(get("/assets")
+                .with(user("user")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/type-endpoint-for-unauthenticated"))
+        mvc.perform(get("/type-endpoint-for-unauthenticated")
+                .with(user("user")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/type-endpoint-for-admin"))
+        mvc.perform(get("/type-endpoint-for-admin")
+                .with(user("user")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    @WithMockUser(roles = "ADMIN")
     public void adminHasAccessEverywhere() throws Exception {
-        mvc.perform(get("/endpoint-for-unauthenticated"))
+        mvc.perform(get("/endpoint-for-unauthenticated")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/endpoint-for-authenticated"))
+        mvc.perform(get("/endpoint-for-authenticated")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/method-endpoint"))
+        mvc.perform(get("/method-endpoint")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
 
         mvc.perform(post("/method-endpoint")
+                .with(user("admin").roles("ADMIN"))
                 .with(csrf()))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/endpoint-for-admin"))
+        mvc.perform(get("/endpoint-for-admin")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/type-endpoint-for-unauthenticated"))
+        mvc.perform(get("/type-endpoint-for-unauthenticated")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
 
-        mvc.perform(get("/type-endpoint-for-admin"))
+        mvc.perform(get("/type-endpoint-for-admin")
+                .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk());
     }
 }
