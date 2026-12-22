@@ -1,16 +1,15 @@
 package cz.quantumleap.core.view.serializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
 import cz.quantumleap.core.database.entity.EntityIdentifier;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-import java.io.IOException;
-
-public class EntityIdentifierDeserializer extends JsonDeserializer<EntityIdentifier<?>> {
+public class EntityIdentifierDeserializer extends ValueDeserializer<EntityIdentifier> {
 
     @Override
-    public EntityIdentifier<?> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+    public EntityIdentifier deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
         var valueAsString = p.getValueAsString();
         return EntityIdentifier.parse(valueAsString);
     }

@@ -21,7 +21,7 @@ public class SkipSelectOauth2MethodPageConfigurer<H extends HttpSecurityBuilder<
 
     @SuppressWarnings("unchecked")
     @Override
-    public void init(H builder) throws Exception {
+    public void init(H builder) {
         var singleAuthenticationUrl = getSingleAuthenticationUrl(builder);
         if (singleAuthenticationUrl != null) {
             ExceptionHandlingConfigurer<H> exceptionHandlingConfigurer = builder.getConfigurer(ExceptionHandlingConfigurer.class);

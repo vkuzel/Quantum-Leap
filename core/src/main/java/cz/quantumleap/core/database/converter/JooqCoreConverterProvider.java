@@ -1,7 +1,5 @@
 package cz.quantumleap.core.database.converter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.quantumleap.core.database.entity.EntityIdentifier;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.Converter;
@@ -9,6 +7,8 @@ import org.jooq.ConverterProvider;
 import org.jooq.JSON;
 import org.jooq.types.YearToSecond;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 
@@ -48,19 +48,11 @@ public class JooqCoreConverterProvider implements ConverterProvider {
     }
 
     private <U> U convertJsonToUserType(JSON json, Class<U> userType) {
-        try {
-            return objectMapper.readValue("" + json, userType);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        return objectMapper.readValue("" + json, userType);
     }
 
     private <T> JSON convertValueToJson(T value) {
-        try {
-            var jsonString = objectMapper.writeValueAsString(value);
-            return JSON.valueOf(jsonString);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        var jsonString = objectMapper.writeValueAsString(value);
+        return JSON.valueOf(jsonString);
     }
 }

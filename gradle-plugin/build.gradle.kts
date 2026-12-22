@@ -8,7 +8,7 @@ repositories {
     mavenCentral()
 }
 
-val springBootVersion = "3.4.5"
+val springBootVersion = "4.2.1"
 val dependencyManagementVersion = "1.1.7"
 val jooqVersion = "3.19.22"
 val postgreSqlVersion = "42.7.5"

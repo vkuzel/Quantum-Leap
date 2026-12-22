@@ -4,7 +4,9 @@ import cz.quantumleap.core.security.mock.SecuredMethodsTestController;
 import cz.quantumleap.core.security.mock.SecuredTypeTestController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -15,13 +17,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({
         SecuredMethodsTestController.class,
         SecuredTypeTestController.class
 })
+@ImportAutoConfiguration(CacheAutoConfiguration.class)
 @Import(WebSecurityConfiguration.class)
 @TestPropertySource(properties = "quantumleap.security.loginPageUrl=/test-login-page")
 public class WebWebSecurityConfigurationTest {
@@ -40,7 +43,7 @@ public class WebWebSecurityConfigurationTest {
 
         mvc.perform(get("/endpoint-for-authenticated"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/test-login-page"));
+                .andExpect(redirectedUrl("/test-login-page"));
 
         mvc.perform(get("/method-endpoint"))
                 .andExpect(status().isOk());
@@ -48,18 +51,27 @@ public class WebWebSecurityConfigurationTest {
         mvc.perform(post("/method-endpoint")
                 .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/test-login-page"));
+                .andExpect(redirectedUrl("/test-login-page"));
 
         mvc.perform(get("/endpoint-for-admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/test-login-page"));
+                .andExpect(redirectedUrl("/test-login-page"));
 
         mvc.perform(get("/type-endpoint-for-unauthenticated"))
                 .andExpect(status().isOk());
 
         mvc.perform(get("/type-endpoint-for-admin"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/test-login-page"));
+                .andExpect(redirectedUrl("/test-login-page"));
+    }
+
+    @Test
+    public void unauthenticatedUserCanRequestStaticResources() throws Exception {
+        mvc.perform(get("/webjars/bootstrap/css/bootstrap.min.css"))
+                .andExpect(status().isNotFound());
+
+        mvc.perform(get("/assets/css/masterplan.css"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

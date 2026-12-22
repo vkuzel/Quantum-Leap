@@ -3,16 +3,18 @@ package cz.quantumleap.core.view;
 import cz.quantumleap.core.database.entity.EntityIdentifier;
 import cz.quantumleap.core.view.serializer.EntityIdentifierDeserializer;
 import cz.quantumleap.core.view.serializer.EntityIdentifierSerializer;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.module.SimpleModule;
 
 @Configuration
-public class JsonMapperConfiguration implements Jackson2ObjectMapperBuilderCustomizer {
+public class JsonMapperConfiguration {
 
-    @Override
-    public void customize(Jackson2ObjectMapperBuilder builder) {
-        builder.serializerByType(EntityIdentifier.class, new EntityIdentifierSerializer());
-        builder.deserializerByType(EntityIdentifier.class, new EntityIdentifierDeserializer());
+    @Bean
+    public JacksonModule entityIdentifierJacksonModule() {
+        return new SimpleModule()
+                .addSerializer(EntityIdentifier.class, new EntityIdentifierSerializer())
+                .addDeserializer(EntityIdentifier.class, new EntityIdentifierDeserializer());
     }
 }

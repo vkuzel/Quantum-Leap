@@ -1,16 +1,15 @@
 package cz.quantumleap.core.view.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import cz.quantumleap.core.database.entity.EntityIdentifier;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-import java.io.IOException;
-
-public class EntityIdentifierSerializer extends JsonSerializer<EntityIdentifier<?>> {
+public class EntityIdentifierSerializer extends ValueSerializer<EntityIdentifier> {
 
     @Override
-    public void serialize(EntityIdentifier entityIdentifier, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+    public void serialize(EntityIdentifier entityIdentifier, JsonGenerator gen, SerializationContext context) throws JacksonException {
         gen.writeString(entityIdentifier.toString());
     }
 }

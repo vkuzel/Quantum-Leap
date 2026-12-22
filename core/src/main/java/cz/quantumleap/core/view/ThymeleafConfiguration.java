@@ -1,19 +1,12 @@
 package cz.quantumleap.core.view;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.SerializableString;
-import com.fasterxml.jackson.core.io.CharacterEscapes;
-import com.fasterxml.jackson.core.io.SerializedString;
-import com.fasterxml.jackson.core.json.JsonWriteFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import cz.quantumleap.core.filestorage.FileStorageManager;
 import cz.quantumleap.core.resource.ResourceManager;
 import cz.quantumleap.core.view.template.QuantumLeapDialect;
 import cz.quantumleap.core.view.template.ThemeTemplateResolver;
 import nz.net.ultraq.thymeleaf.layoutdialect.LayoutDialect;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
-import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafProperties;
+import org.springframework.boot.thymeleaf.autoconfigure.ThymeleafProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.thymeleaf.exceptions.TemplateProcessingException;
@@ -21,8 +14,16 @@ import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.spring6.dialect.SpringStandardDialect;
 import org.thymeleaf.standard.serializer.IStandardJavaScriptSerializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.SerializableString;
+import tools.jackson.core.StreamWriteFeature;
+import tools.jackson.core.io.CharacterEscapes;
+import tools.jackson.core.io.SerializedString;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.core.json.JsonWriteFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.io.Writer;
 
 @Configuration
@@ -36,13 +37,14 @@ public class ThymeleafConfiguration {
             FileStorageManager fileStorageManager,
             ObjectMapper objectMapper
     ) {
-        var mapper = objectMapper.copy();
-        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        mapper.disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET);
-        var serializationConfig = mapper.getSerializationConfig()
-                .with(JsonWriteFeature.ESCAPE_NON_ASCII);
-        mapper.setConfig(serializationConfig);
-        mapper.getFactory().setCharacterEscapes(new JacksonThymeleafCharacterEscapes());
+        var factory = ((JsonFactory) objectMapper.tokenStreamFactory()).rebuild()
+                .enable(JsonWriteFeature.ESCAPE_NON_ASCII)
+                .characterEscapes(new JacksonThymeleafCharacterEscapes())
+                .build();
+        var mapper = JsonMapper.builder(factory)
+                .addModules(objectMapper.registeredModules())
+                .disable(StreamWriteFeature.AUTO_CLOSE_TARGET)
+                .build();
 
         var engine = new SpringTemplateEngine();
         var dialect = new SpringStandardDialect();
@@ -56,14 +58,11 @@ public class ThymeleafConfiguration {
         return engine;
     }
 
-    /**
-     * Copied from {@link org.thymeleaf.standard.serializer.StandardJavaScriptSerializer}
-     */
     private static class JacksonThymeleafCharacterEscapes extends CharacterEscapes {
 
         private static final int[] CHARACTER_ESCAPES;
-        private static final SerializableString SLASH_ESCAPE = new SerializedString("\\/");
-        private static final SerializableString AMPERSAND_ESCAPE = new SerializedString("\\u0026");
+        private static final SerializedString SLASH_ESCAPE = new SerializedString("\\/");
+        private static final SerializedString AMPERSAND_ESCAPE = new SerializedString("\\u0026");
 
         static {
             CHARACTER_ESCAPES = CharacterEscapes.standardAsciiEscapesForJSON();
@@ -88,9 +87,6 @@ public class ThymeleafConfiguration {
         }
     }
 
-    /**
-     * Copied from {@link org.thymeleaf.standard.serializer.StandardJavaScriptSerializer}
-     */
     private static class JavaScriptSerializer implements IStandardJavaScriptSerializer {
 
         private final ObjectMapper mapper;
@@ -103,7 +99,7 @@ public class ThymeleafConfiguration {
         public void serializeValue(Object object, Writer writer) {
             try {
                 mapper.writeValue(writer, object);
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 var msg = "An exception was raised while trying to serialize object to JavaScript using Jackson";
                 throw new TemplateProcessingException(msg, e);
             }

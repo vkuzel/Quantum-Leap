@@ -12,8 +12,8 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -49,9 +49,9 @@ public class WebSecurityConfiguration {
 
     private RequestMatcher[] resourcesRequestMatchers() {
         return new RequestMatcher[] {
-                new AntPathRequestMatcher("/assets/**"),
-                new AntPathRequestMatcher("/webjars/**"),
-                new AntPathRequestMatcher("/storage/**"),
+                PathPatternRequestMatcher.pathPattern("/assets/**"),
+                PathPatternRequestMatcher.pathPattern("/webjars/**"),
+                PathPatternRequestMatcher.pathPattern("/storage/**"),
         };
     }
 

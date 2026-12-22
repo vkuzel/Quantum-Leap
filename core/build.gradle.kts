@@ -9,14 +9,15 @@ repositories {
 dependencies {
     api(":gradle-project-dependency")
     api("org.springframework.boot:spring-boot-starter-jooq")
+    api("org.springframework.boot:spring-boot-starter-cache")
     api("org.springframework.data:spring-data-commons")
     api("org.springframework.boot:spring-boot-starter-web")
+    api("org.springframework.boot:spring-boot-starter-restclient")
     api("org.springframework.boot:spring-boot-starter-thymeleaf")
     api("org.springframework.boot:spring-boot-starter-validation")
     api("nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect")
     api("org.springframework.boot:spring-boot-starter-security")
-    api("org.springframework.security:spring-security-oauth2-client")
-    api("org.springframework.security:spring-security-oauth2-jose")
+    api("org.springframework.boot:spring-boot-starter-oauth2-client")
     api("org.springframework.session:spring-session-core")
     api("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
 
@@ -30,6 +31,7 @@ dependencies {
 
     testImplementation(project(":quantumleap:coretest"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.security:spring-security-test")
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

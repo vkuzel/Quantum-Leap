@@ -2,7 +2,7 @@ package cz.quantumleap.core.session;
 
 import cz.quantumleap.core.security.Authenticator;
 import cz.quantumleap.core.session.domain.SessionDetail;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
