@@ -10,7 +10,7 @@ repositories {
 
 val springBootVersion = "4.2.1"
 val dependencyManagementVersion = "1.1.7"
-val jooqVersion = "3.19.22"
+val jooqVersion = "3.21.10"
 val postgreSqlVersion = "42.7.15"
 val junitVersion = "5.11.4"
 val mockitoVersion = "5.14.2"
