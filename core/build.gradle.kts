@@ -9,7 +9,6 @@ repositories {
 dependencies {
     api(":gradle-project-dependency")
     api("org.springframework.boot:spring-boot-starter-jooq")
-    api("org.springframework.boot:spring-boot-starter-cache")
     api("org.springframework.data:spring-data-commons")
     api("org.springframework.boot:spring-boot-starter-web")
     api("org.springframework.boot:spring-boot-starter-restclient")

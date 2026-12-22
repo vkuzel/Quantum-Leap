@@ -4,8 +4,6 @@ import cz.quantumleap.core.security.mock.SecuredMethodsTestController;
 import cz.quantumleap.core.security.mock.SecuredTypeTestController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
-import org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
@@ -24,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         SecuredMethodsTestController.class,
         SecuredTypeTestController.class
 })
-@ImportAutoConfiguration(CacheAutoConfiguration.class)
 @Import(WebSecurityConfiguration.class)
 @TestPropertySource(properties = "quantumleap.security.loginPageUrl=/test-login-page")
 public class WebWebSecurityConfigurationTest {
