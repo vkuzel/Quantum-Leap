@@ -20,7 +20,7 @@ dependencies {
     api("org.springframework.session:spring-session-core")
     api("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
 
-    api("org.apache.commons:commons-lang3:3.17.0")
+    api("org.apache.commons:commons-lang3:3.22.0")
     api("commons-io:commons-io:2.19.0")
     api("com.ibm.icu:icu4j:77.1")
     api("org.jetbrains:annotations:26.0.2")
